@@ -126,3 +126,6 @@ ditto -c -k --keepParent build/MeetingAlarm.app MeetingAlarm.zip
 
 Everything runs locally. MeetingAlarm makes no network requests, and your calendar data never
 leaves your Mac.
+
+## License
+MIT. See [LICENSE](LICENSE).
