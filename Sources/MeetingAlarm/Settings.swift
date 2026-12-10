@@ -1,0 +1,30 @@
+import Foundation
+
+/// UserDefaults keys shared by the settings UI (@AppStorage) and the monitor.
+enum Prefs {
+    static let leadSeconds = "leadSeconds"          // how long before start to alert
+    static let snoozeKeys = ["snooze1", "snooze2", "snooze3"] // the three snooze choices, in minutes
+    static let snoozeDefaults = [1, 5, 10]
+    static let playSound = "playSound"
+    static let volume = "volume"
+    static let onlyWithLink = "onlyWithLink"        // only alert for events with a video link
+    static let disabledCalendars = "disabledCalendars" // [String] calendar identifiers to ignore
+
+    static func registerDefaults() {
+        UserDefaults.standard.register(defaults: [
+            leadSeconds: 60,
+            playSound: true,
+            volume: 0.8,
+            onlyWithLink: false,
+            disabledCalendars: [String](),
+            snoozeKeys[0]: snoozeDefaults[0],
+            snoozeKeys[1]: snoozeDefaults[1],
+            snoozeKeys[2]: snoozeDefaults[2],
+        ])
+    }
+
+    static var lead: TimeInterval { TimeInterval(UserDefaults.standard.integer(forKey: leadSeconds)) }
+    static var disabled: Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: disabledCalendars) ?? [])
+    }
+}
