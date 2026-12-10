@@ -47,42 +47,46 @@ Open the alarm icon in the menu bar and choose **Settings…**:
 
 ## Installation
 
-### 1. Install the Command Line Tools (one time)
-If you've never installed developer tools, run:
+### Quick install
+Paste this into Terminal:
 ```sh
-xcode-select --install
+curl -fsSL https://raw.githubusercontent.com/jdonboch/MeetingAlarm/main/install.sh | bash
 ```
+The [install script](install.sh):
+1. checks for macOS 14+ and the Xcode Command Line Tools. If the tools are missing, it opens
+   Apple's installer. Run the command again once that finishes.
+2. downloads the source into a temporary folder
+3. builds the app, copies it to `~/Applications/MeetingAlarm.app`, and launches it
+4. deletes the temporary folder, so no source code is left on your Mac
 
-### 2. Clone and build
+An alarm-clock icon appears in your menu bar. The app has no Dock icon.
+
+> Piping a script into `bash` runs it with your permissions. To read it before you run it,
+> open [install.sh](install.sh).
+
+### Manual install
 ```sh
+xcode-select --install   # only if you don't have the Command Line Tools yet
 git clone https://github.com/jdonboch/MeetingAlarm.git
 cd MeetingAlarm
 ./build.sh --install
 ```
-This compiles the app, copies it to `~/Applications/MeetingAlarm.app`, and launches it.
-An alarm-clock icon appears in your menu bar. The app has no Dock icon.
 
-### 3. Allow calendar access
-On first launch macOS asks for permission to access your calendars. Click **Allow**.
-If you dismissed the prompt, open **System Settings → Privacy & Security → Calendars** and turn
-on **MeetingAlarm**.
+### After installing
+1. **Allow calendar access.** On first launch macOS asks for permission to access your
+   calendars. Click **Allow**. If you dismissed the prompt, open
+   **System Settings → Privacy & Security → Calendars** and turn on **MeetingAlarm**.
+2. **Try it.** Click the menu-bar icon, then **Test alert**.
+3. **Optional:** open **Settings…** from the menu-bar icon and turn on **Launch at login**.
 
 > **Using Google Calendar?** Your Google account must be added to the Calendar app
 > (**System Settings → Internet Accounts → Google**, with *Calendars* turned on).
 > MeetingAlarm reads whatever the Calendar app shows.
 
-### 4. Try it
-Click the menu-bar icon, then **Test alert**.
-
-### Optional: launch at login
-Open **Settings…** from the menu-bar icon and turn on **Launch at login**.
-
 ## Updating
-```sh
-cd MeetingAlarm
-git pull
-./build.sh --install
-```
+Run the quick-install command again. It downloads the latest version, rebuilds the app, and
+replaces your copy. If you installed manually, run `git pull` and then `./build.sh --install` instead.
+
 The app is ad-hoc signed when built locally, so macOS may ask for calendar access again after an
 update.
 
@@ -123,6 +127,7 @@ ditto -c -k --keepParent build/MeetingAlarm.app MeetingAlarm.zip
 | `MeetingLink.swift`     | Finds Meet, Zoom, and Teams links in the event details |
 | `SettingsView.swift`    | Settings window |
 | `build.sh`              | Builds with SwiftPM and packages and signs the `.app` bundle |
+| `install.sh`            | One-line installer: downloads, builds, installs, and cleans up |
 
 Everything runs locally. MeetingAlarm makes no network requests, and your calendar data never
 leaves your Mac.
