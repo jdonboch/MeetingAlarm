@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 import SwiftUI
 
 @main
@@ -6,6 +7,14 @@ struct MeetingAlarmApp: App {
     @StateObject private var monitor: CalendarMonitor
 
     init() {
+        // Used by uninstall.sh: remove the login item (only the app itself can) and exit
+        // without showing any UI.
+        if CommandLine.arguments.contains("--uninstall") {
+            try? SMAppService.mainApp.unregister()
+            print("MeetingAlarm: login item removed")
+            exit(0)
+        }
+
         Prefs.registerDefaults()
         let m = CalendarMonitor()
         _monitor = StateObject(wrappedValue: m)

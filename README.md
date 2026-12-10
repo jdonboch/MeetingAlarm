@@ -91,9 +91,19 @@ The app is ad-hoc signed when built locally, so macOS may ask for calendar acces
 update.
 
 ## Uninstalling
-1. Quit MeetingAlarm from its menu-bar dropdown.
-2. Turn off **Launch at login** first if you enabled it.
-3. Delete `~/Applications/MeetingAlarm.app`.
+Paste this into Terminal:
+```sh
+curl -fsSL https://raw.githubusercontent.com/jdonboch/MeetingAlarm/main/uninstall.sh | bash
+```
+The [uninstall script](uninstall.sh):
+1. quits the app
+2. removes the **Launch at login** item
+3. deletes `MeetingAlarm.app` from `~/Applications` (or `/Applications`)
+4. deletes its settings
+5. removes its Calendar permission
+
+If you cloned the repo manually, you can run `./uninstall.sh` from it instead, then delete the
+`MeetingAlarm` folder.
 
 ## Sharing a prebuilt app
 If someone can't build from source, you can send them the built app:
@@ -128,6 +138,7 @@ ditto -c -k --keepParent build/MeetingAlarm.app MeetingAlarm.zip
 | `SettingsView.swift`    | Settings window |
 | `build.sh`              | Builds with SwiftPM and packages and signs the `.app` bundle |
 | `install.sh`            | One-line installer: downloads, builds, installs, and cleans up |
+| `uninstall.sh`          | One-line uninstaller: removes the app, login item, settings, and Calendar permission |
 
 Everything runs locally. MeetingAlarm makes no network requests, and your calendar data never
 leaves your Mac.
