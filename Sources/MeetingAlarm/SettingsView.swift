@@ -8,6 +8,7 @@ struct SettingsView: View {
     @AppStorage(Prefs.snoozeKeys[0]) private var snooze1 = Prefs.snoozeDefaults[0]
     @AppStorage(Prefs.snoozeKeys[1]) private var snooze2 = Prefs.snoozeDefaults[1]
     @AppStorage(Prefs.snoozeKeys[2]) private var snooze3 = Prefs.snoozeDefaults[2]
+    @AppStorage(Prefs.alertStyle) private var alertStyle = AlertStyle.fullScreen.rawValue
     @AppStorage(Prefs.playSound) private var playSound = true
     @AppStorage(Prefs.volume) private var volume = 0.8
     @AppStorage(Prefs.onlyWithLink) private var onlyWithLink = false
@@ -19,6 +20,9 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section("Alert") {
+                Picker("Alert style", selection: $alertStyle) {
+                    ForEach(AlertStyle.allCases) { Text($0.label).tag($0.rawValue) }
+                }
                 Picker("Alert before meeting", selection: $leadSeconds) {
                     ForEach(leadChoices, id: \.self) { s in
                         Text(s < 60 ? "\(s) seconds" : "\(s / 60) minute\(s == 60 ? "" : "s")").tag(s)

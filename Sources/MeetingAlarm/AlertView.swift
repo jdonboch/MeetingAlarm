@@ -2,6 +2,8 @@ import SwiftUI
 
 struct AlertView: View {
     @ObservedObject var presenter: AlertPresenter
+    /// Smaller layout for the windowed alert style.
+    var compact = false
     @AppStorage(Prefs.snoozeKeys[0]) private var snooze1 = Prefs.snoozeDefaults[0]
     @AppStorage(Prefs.snoozeKeys[1]) private var snooze2 = Prefs.snoozeDefaults[1]
     @AppStorage(Prefs.snoozeKeys[2]) private var snooze3 = Prefs.snoozeDefaults[2]
@@ -17,9 +19,9 @@ struct AlertView: View {
 
     @ViewBuilder
     private func content(_ m: Meeting) -> some View {
-        VStack(spacing: 28) {
+        VStack(spacing: compact ? 16 : 28) {
             Image(systemName: "bell.and.waves.left.and.right.fill")
-                .font(.system(size: 64))
+                .font(.system(size: compact ? 40 : 64))
                 .foregroundStyle(.orange)
                 .symbolEffect(.pulse)
 
@@ -29,10 +31,10 @@ struct AlertView: View {
             }
 
             Text(m.title)
-                .font(.system(size: 56, weight: .bold))
+                .font(.system(size: compact ? 30 : 56, weight: .bold))
                 .multilineTextAlignment(.center)
                 .lineLimit(3)
-                .padding(.horizontal, 80)
+                .padding(.horizontal, compact ? 0 : 80)
 
             Text("\(m.start.formatted(date: .omitted, time: .shortened)) – \(m.end.formatted(date: .omitted, time: .shortened))")
                 .font(.title2).foregroundStyle(.secondary)
@@ -49,7 +51,7 @@ struct AlertView: View {
             buttons(m).padding(.top, 12)
         }
         .foregroundStyle(.white)
-        .padding(60)
+        .padding(compact ? 28 : 60)
     }
 
     private func countdown(to start: Date, now: Date) -> some View {
@@ -67,7 +69,7 @@ struct AlertView: View {
             color = .red
         }
         return Text(text)
-            .font(.system(size: 44, weight: .semibold, design: .rounded).monospacedDigit())
+            .font(.system(size: compact ? 30 : 44, weight: .semibold, design: .rounded).monospacedDigit())
             .foregroundStyle(color)
     }
 
@@ -82,7 +84,7 @@ struct AlertView: View {
                 Button { presenter.join() } label: {
                     Label("Join \(link.service)", systemImage: "video.fill")
                         .font(.title.weight(.semibold))
-                        .frame(minWidth: 360, minHeight: 64)
+                        .frame(minWidth: compact ? 300 : 360, minHeight: compact ? 52 : 64)
                 }
                 .buttonStyle(BigButtonStyle(color: .green))
                 .keyboardShortcut(.defaultAction)
@@ -93,7 +95,7 @@ struct AlertView: View {
                     let mins = max(1, minutes)
                     Button { presenter.snooze(for: TimeInterval(mins * 60)) } label: {
                         Label("Snooze \(mins) min", systemImage: "zzz")
-                            .frame(minWidth: 170, minHeight: 44)
+                            .frame(minWidth: compact ? 130 : 170, minHeight: compact ? 38 : 44)
                     }
                     .buttonStyle(BigButtonStyle(color: .blue))
                     .keyboardShortcut(KeyEquivalent(Character(String(i + 1))), modifiers: [])
@@ -105,7 +107,7 @@ struct AlertView: View {
                 if m.start.timeIntervalSinceNow > 15 {
                     Button { presenter.snooze(until: m.start) } label: {
                         Label("Remind at start", systemImage: "clock")
-                            .frame(minWidth: 170, minHeight: 44)
+                            .frame(minWidth: compact ? 130 : 170, minHeight: compact ? 38 : 44)
                     }
                     .buttonStyle(BigButtonStyle(color: .indigo))
                     .keyboardShortcut("r", modifiers: [])
@@ -113,7 +115,7 @@ struct AlertView: View {
 
                 Button { presenter.dismiss() } label: {
                     Label("Dismiss", systemImage: "xmark")
-                        .frame(minWidth: 170, minHeight: 44)
+                        .frame(minWidth: compact ? 130 : 170, minHeight: compact ? 38 : 44)
                 }
                 .buttonStyle(BigButtonStyle(color: .gray))
                 .keyboardShortcut(.cancelAction)

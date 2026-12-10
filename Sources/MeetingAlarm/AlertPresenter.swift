@@ -53,6 +53,7 @@ final class AlertPresenter: ObservableObject {
     }
 
     func dismiss() {
+        guard current != nil else { return }
         ringer.stop()
         windows.forEach { $0.orderOut(nil) }
         windows.removeAll()
@@ -63,6 +64,46 @@ final class AlertPresenter: ObservableObject {
     private func show(_ meeting: Meeting) {
         current = meeting
 
+        switch Prefs.style {
+        case .fullScreen: showFullScreen()
+        case .window: showWindow()
+        }
+        NSApp.activate(ignoringOtherApps: true)
+
+        let d = UserDefaults.standard
+        if d.bool(forKey: Prefs.playSound) {
+            ringer.start(volume: d.float(forKey: Prefs.volume))
+        }
+    }
+
+    /// A normal window: opens in front, but can be moved behind other apps.
+    /// Closing it is the same as Dismiss.
+    private func showWindow() {
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 720, height: 560),
+                         styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
+                         backing: .buffered, defer: false)
+        w.title = "Meeting starting"
+        w.titlebarAppearsTransparent = true
+        w.isMovableByWindowBackground = true
+        w.isReleasedWhenClosed = false
+        w.appearance = NSAppearance(named: .darkAqua)
+        w.backgroundColor = .black
+        w.collectionBehavior = [.moveToActiveSpace]
+        w.contentView = NSHostingView(rootView: AlertView(presenter: self, compact: true))
+        w.setContentSize(w.contentView!.fittingSize)
+        w.delegate = closeHandler
+        w.center()
+        w.makeKeyAndOrderFront(nil)
+        windows.append(w)
+    }
+
+    private lazy var closeHandler = WindowCloseHandler(
+        onClose: { [weak self] in self?.dismiss() },
+        // Moving the window behind another app counts as "seen it": stop ringing,
+        // but leave the window open.
+        onResignKey: { [weak self] in self?.ringer.stop() })
+
+    private func showFullScreen() {
         for (i, screen) in NSScreen.screens.enumerated() {
             let w = AlertWindow(contentRect: screen.frame, styleMask: [.borderless],
                                 backing: .buffered, defer: false, screen: screen)
@@ -81,11 +122,17 @@ final class AlertPresenter: ObservableObject {
             }
             windows.append(w)
         }
-        NSApp.activate(ignoringOtherApps: true)
-
-        let d = UserDefaults.standard
-        if d.bool(forKey: Prefs.playSound) {
-            ringer.start(volume: d.float(forKey: Prefs.volume))
-        }
     }
+}
+
+/// Treats the window's close button as Dismiss, and reports when it goes to the background.
+private final class WindowCloseHandler: NSObject, NSWindowDelegate {
+    let onClose: () -> Void
+    let onResignKey: () -> Void
+    init(onClose: @escaping () -> Void, onResignKey: @escaping () -> Void) {
+        self.onClose = onClose
+        self.onResignKey = onResignKey
+    }
+    func windowWillClose(_ notification: Notification) { onClose() }
+    func windowDidResignKey(_ notification: Notification) { onResignKey() }
 }
