@@ -72,7 +72,7 @@ final class AlertPresenter: ObservableObject {
 
         let d = UserDefaults.standard
         if d.bool(forKey: Prefs.playSound) {
-            ringer.start(volume: d.float(forKey: Prefs.volume))
+            ringer.start(volume: d.float(forKey: Prefs.volume), rings: d.integer(forKey: Prefs.maxRings))
         }
     }
 

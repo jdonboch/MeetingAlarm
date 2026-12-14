@@ -16,7 +16,7 @@ A notification banner is easy to miss when you're deep in focus. A ringing full-
 - **Or a regular window**, if you prefer. Set **Alert style** to *Window* and the alert opens in
   front of your other apps, but you can move it behind them. Switching to another app stops the
   ringing and leaves the window open. Closing it dismisses the alert.
-- **Rings** with a phone-style tone until you respond. You can change the volume or turn the sound off.
+- **Rings** with a phone-style tone, for 1 minute by default. The alert stays on screen after the ringing stops. You can change how long it rings, change the volume or turn the sound off.
 - **One-click Join.** It finds the video link in the invite, whether it's in the URL field, the
   location, or the description. It recognizes **Google Meet**, **Zoom**, and **Microsoft Teams**.
 - **Snooze** with three buttons (1, 5 and 10 minutes by default, each configurable), or
@@ -41,7 +41,7 @@ Open the alarm icon in the menu bar and choose **Settings…**:
 - How long before a meeting to alert (30 seconds to 15 minutes)
 - The three snooze durations
 - Only alert for meetings that have a video link
-- Ring on/off and volume
+- Ring on/off, volume, and how many rings before it stops
 - Which calendars to watch
 - Launch at login
 

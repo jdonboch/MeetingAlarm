@@ -19,6 +19,7 @@ enum Prefs {
     static let alertStyle = "alertStyle"            // AlertStyle raw value
     static let playSound = "playSound"
     static let volume = "volume"
+    static let maxRings = "maxRings"                // rings before the sound stops; 0 = until dismissed
     static let onlyWithLink = "onlyWithLink"        // only alert for events with a video link
     static let disabledCalendars = "disabledCalendars" // [String] calendar identifiers to ignore
 
@@ -28,6 +29,7 @@ enum Prefs {
             alertStyle: AlertStyle.fullScreen.rawValue,
             playSound: true,
             volume: 0.8,
+            maxRings: 20,
             onlyWithLink: false,
             disabledCalendars: [String](),
             snoozeKeys[0]: snoozeDefaults[0],
