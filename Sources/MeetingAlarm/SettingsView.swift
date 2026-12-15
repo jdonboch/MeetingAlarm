@@ -13,6 +13,7 @@ struct SettingsView: View {
     @AppStorage(Prefs.volume) private var volume = 0.8
     @AppStorage(Prefs.maxRings) private var maxRings = 20
     @AppStorage(Prefs.onlyWithLink) private var onlyWithLink = false
+    @AppStorage(Prefs.showInDock) private var showInDock = true
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var disabled = Prefs.disabled
 
@@ -78,6 +79,12 @@ struct SettingsView: View {
             }
 
             Section("General") {
+                Toggle("Show in Dock", isOn: $showInDock)
+                    .onChange(of: showInDock) { _, _ in
+                        AppDelegate.applyDockPreference()
+                        // Changing the Dock policy can hide our windows; bring Settings back.
+                        SettingsWindow.show(monitor: monitor)
+                    }
                 Toggle("Launch at login", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, on in
                         do {

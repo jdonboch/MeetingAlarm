@@ -4,7 +4,7 @@ import SwiftUI
 
 @main
 struct MeetingAlarmApp: App {
-    @StateObject private var monitor: CalendarMonitor
+    @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
 
     init() {
         // Used by uninstall.sh: remove the login item (only the app itself can) and exit
@@ -16,27 +16,78 @@ struct MeetingAlarmApp: App {
         }
 
         Prefs.registerDefaults()
-        let m = CalendarMonitor()
-        _monitor = StateObject(wrappedValue: m)
-        m.start()
     }
 
     var body: some Scene {
         MenuBarExtra("MeetingAlarm", systemImage: "alarm") {
-            MenuContent(monitor: monitor)
+            MenuContent(monitor: appDelegate.monitor)
         }
         .menuBarExtraStyle(.window)
+    }
+}
 
-        Window("MeetingAlarm Settings", id: "settings") {
-            SettingsView(monitor: monitor)
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    let monitor = CalendarMonitor()
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        Prefs.registerDefaults()
+        AppDelegate.applyDockPreference()
+        monitor.start()
+    }
+
+    /// Show or hide the Dock icon according to the "Show in Dock" setting.
+    static func applyDockPreference() {
+        let show = UserDefaults.standard.bool(forKey: Prefs.showInDock)
+        NSApp.setActivationPolicy(show ? .regular : .accessory)
+        if show { NSApp.activate(ignoringOtherApps: true) }
+    }
+
+    /// Clicking the Dock icon opens Settings.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        SettingsWindow.show(monitor: monitor)
+        return true
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    /// Right-click menu on the Dock icon.
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let menu = NSMenu()
+        let test = NSMenuItem(title: "Test alert", action: #selector(testAlert), keyEquivalent: "")
+        test.target = self
+        let settings = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: "")
+        settings.target = self
+        menu.addItem(test)
+        menu.addItem(settings)
+        return menu
+    }
+
+    @objc private func testAlert() { monitor.testAlert() }
+    @objc private func openSettings() { SettingsWindow.show(monitor: monitor) }
+}
+
+/// The Settings window, managed in AppKit so both the menu bar and the Dock can open it.
+@MainActor
+enum SettingsWindow {
+    private static var window: NSWindow?
+
+    static func show(monitor: CalendarMonitor) {
+        if window == nil {
+            let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(monitor: monitor)))
+            w.title = "MeetingAlarm Settings"
+            w.styleMask = [.titled, .closable, .miniaturizable]
+            w.isReleasedWhenClosed = false
+            w.center()
+            window = w
         }
-        .windowResizability(.contentSize)
+        NSApp.activate(ignoringOtherApps: true)
+        window?.makeKeyAndOrderFront(nil)
     }
 }
 
 struct MenuContent: View {
     @ObservedObject var monitor: CalendarMonitor
-    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -79,10 +130,7 @@ struct MenuContent: View {
             Divider()
             HStack {
                 Button("Test alert") { monitor.testAlert() }
-                Button("Settings…") {
-                    NSApp.activate(ignoringOtherApps: true)
-                    openWindow(id: "settings")
-                }
+                Button("Settings…") { SettingsWindow.show(monitor: monitor) }
                 Spacer()
                 Button("Quit") { NSApp.terminate(nil) }
             }

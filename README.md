@@ -1,3 +1,5 @@
+<img src="Resources/AppIcon-preview.png" width="128" alt="MeetingAlarm icon" align="right">
+
 # MeetingAlarm ⏰
 
 **Never miss a meeting again.** MeetingAlarm is a small macOS menu-bar app that watches your
@@ -34,6 +36,8 @@ A notification banner is easy to miss when you're deep in focus. A ringing full-
   trigger an alert.
 - **Menu-bar dropdown** lists your upcoming meetings with join buttons, plus a **Test alert**
   button.
+- **Dock icon.** Click it to open Settings, or right-click it for **Test alert** and
+  **Settings…**. You can hide it in Settings.
 
 ### Settings
 Open the alarm icon in the menu bar and choose **Settings…**:
@@ -43,6 +47,7 @@ Open the alarm icon in the menu bar and choose **Settings…**:
 - Only alert for meetings that have a video link
 - Ring on/off, volume, and how many rings before it stops
 - Which calendars to watch
+- Show in Dock (the menu-bar icon is always shown)
 - Launch at login
 
 ## Requirements
@@ -63,7 +68,7 @@ The [install script](install.sh):
 3. builds the app, copies it to `~/Applications/MeetingAlarm.app`, and launches it
 4. deletes the temporary folder, so no source code is left on your Mac
 
-An alarm-clock icon appears in your menu bar. The app has no Dock icon.
+The app appears in your Dock and as an alarm-clock icon in your menu bar.
 
 > Piping a script into `bash` runs it with your permissions. To read it before you run it,
 > open [install.sh](install.sh).
@@ -143,6 +148,7 @@ ditto -c -k --keepParent build/MeetingAlarm.app MeetingAlarm.zip
 | `build.sh`              | Builds with SwiftPM and packages and signs the `.app` bundle |
 | `install.sh`            | One-line installer: downloads, builds, installs, and cleans up |
 | `uninstall.sh`          | One-line uninstaller: removes the app, login item, settings, and Calendar permission |
+| `scripts/make-icon.swift` | Draws the app icon (`Resources/AppIcon.icns`). Run `swift scripts/make-icon.swift` to regenerate it |
 
 Everything runs locally. MeetingAlarm makes no network requests, and your calendar data never
 leaves your Mac.

@@ -21,6 +21,7 @@ enum Prefs {
     static let volume = "volume"
     static let maxRings = "maxRings"                // rings before the sound stops; 0 = until dismissed
     static let onlyWithLink = "onlyWithLink"        // only alert for events with a video link
+    static let showInDock = "showInDock"            // show a Dock icon (menu-bar icon is always shown)
     static let disabledCalendars = "disabledCalendars" // [String] calendar identifiers to ignore
 
     static func registerDefaults() {
@@ -31,6 +32,7 @@ enum Prefs {
             volume: 0.8,
             maxRings: 20,
             onlyWithLink: false,
+            showInDock: true,
             disabledCalendars: [String](),
             snoozeKeys[0]: snoozeDefaults[0],
             snoozeKeys[1]: snoozeDefaults[1],
