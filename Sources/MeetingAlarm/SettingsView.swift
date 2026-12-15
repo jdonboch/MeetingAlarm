@@ -11,11 +11,13 @@ struct SettingsView: View {
     @AppStorage(Prefs.alertStyle) private var alertStyle = AlertStyle.fullScreen.rawValue
     @AppStorage(Prefs.playSound) private var playSound = true
     @AppStorage(Prefs.volume) private var volume = 0.8
+    @AppStorage(Prefs.maxRings) private var maxRings = 20
     @AppStorage(Prefs.onlyWithLink) private var onlyWithLink = false
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var disabled = Prefs.disabled
 
     private let leadChoices = [30, 60, 120, 180, 300, 600, 900]
+    private let ringChoices = [5, 10, 20, 40, 0]
 
     var body: some View {
         Form {
@@ -46,6 +48,12 @@ struct SettingsView: View {
                 Toggle("Ring", isOn: $playSound)
                 Slider(value: $volume, in: 0...1) { Text("Volume") }
                     .disabled(!playSound)
+                Picker("Stop ringing after", selection: $maxRings) {
+                    ForEach(ringChoices, id: \.self) { n in
+                        Text(n == 0 ? "Never (ring until dismissed)" : ringLabel(n)).tag(n)
+                    }
+                }
+                .disabled(!playSound)
             }
 
             Section("Calendars") {
@@ -85,5 +93,10 @@ struct SettingsView: View {
         .frame(width: 440, height: 680)
         .onChange(of: leadSeconds) { _, _ in monitor.refresh() }
         .onChange(of: onlyWithLink) { _, _ in monitor.refresh() }
+    }
+
+    private func ringLabel(_ n: Int) -> String {
+        let s = n * Ringer.ringSeconds
+        return "\(n) rings (\(s < 60 ? "\(s) seconds" : "\(s / 60) minute\(s == 60 ? "" : "s")"))"
     }
 }

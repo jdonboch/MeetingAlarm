@@ -1,6 +1,7 @@
 import AVFoundation
 
-/// Plays a looping, synthesized telephone-style ring ("brrring-brrring ... brrring-brrring").
+/// Plays a synthesized telephone-style ring ("brrring-brrring ... brrring-brrring"),
+/// either a set number of times or until stopped.
 final class Ringer {
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
@@ -10,7 +11,11 @@ final class Ringer {
 
     var isRinging: Bool { player.isPlaying }
 
-    func start(volume: Float) {
+    /// One ring (two bursts and the pause after them) lasts this long.
+    static let ringSeconds = 3
+
+    /// Rings `rings` times, then goes quiet. 0 rings until `stop()`.
+    func start(volume: Float, rings: Int) {
         if !configured {
             engine.attach(player)
             engine.connect(player, to: engine.mainMixerNode, format: format)
@@ -20,7 +25,11 @@ final class Ringer {
         guard !player.isPlaying else { return }
         do {
             if !engine.isRunning { try engine.start() }
-            player.scheduleBuffer(buffer, at: nil, options: .loops)
+            if rings > 0 {
+                for _ in 0..<rings { player.scheduleBuffer(buffer, at: nil) }
+            } else {
+                player.scheduleBuffer(buffer, at: nil, options: .loops)
+            }
             player.play()
         } catch {
             NSLog("MeetingAlarm: could not start audio: \(error)")
